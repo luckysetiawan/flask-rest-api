@@ -1,37 +1,33 @@
-# Flask Rest API
+# Flask REST API
 
-Video sharing platform REST-API using flask
+A REST API for video metadata.
 
-# Setup
+## Local setup
 
-## Virtual Environment
+Use Python 3.11 or later. In PowerShell, run the following from the project directory.
 
-### Create a new Virtual Environment
-```
+```powershell
 python -m venv flask-rest-api
+.\flask-rest-api\Scripts\python.exe -m pip install -r requirements.txt
+.\flask-rest-api\Scripts\python.exe -m flask --app main init-db
+$env:VIDEO_API_TOKEN = .\flask-rest-api\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+.\flask-rest-api\Scripts\python.exe main.py
 ```
 
-### Activate the Virtual Environment
-```
-flask-rest-api\scripts\activate
-```
-If you're on Microsoft Windows, you may encounter an error like the following:
+The database initialization command preserves existing data in `database.db`.
 
-`\Scripts\Activate.ps1 cannot be loaded because running scripts is 
-disabled on this system.`
+## API access
 
-According to the [official Python documentation](https://docs.python.org/3/library/venv.html), to fix that simply use the command below before activating the virtual environment.
-```
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
+`GET /video/<id>` is public. `PUT`, `PATCH`, and `DELETE` require an
+`Authorization: Bearer <token>` header whose token matches `VIDEO_API_TOKEN`.
+If the environment variable is unset, writes return HTTP 401. Treat the token
+as an administrator credential. For deployments, supply it through your secret
+store and send it only over HTTPS.
 
-## Install Dependencies
+Send `name`, `views`, and `likes` in a JSON object or form body. `PUT` requires
+all three fields. `PATCH` changes only the supplied fields. Names must contain
+1 to 100 characters and counters must be nonnegative 64-bit integers.
 
-### Using requirements.txt
-```
-pip install -r requirements.txt
-```
-
-# Credits
+## Credits
 
 Source code was written with the guidance from [Tech With Tim](https://youtu.be/xqJXDZvtogY).
